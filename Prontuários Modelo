@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Completo de Prontuários</title>
+
+<style>
+body{
+font-family: Arial, sans-serif;
+background:#f0f4f8;
+padding:20px;
+}
+
+h1{
+text-align:center;
+}
+
+button{
+padding:8px 14px;
+margin:5px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+background:#005bbb;
+color:white;
+}
+
+button:hover{
+background:#003f88;
+}
+
+input, textarea, select{
+width:100%;
+padding:6px;
+margin-bottom:8px;
+}
+
+.card{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:10px;
+box-shadow:0 0 8px rgba(0,0,0,0.1);
+}
+
+.secao{
+margin-top:15px;
+padding-top:10px;
+border-top:1px solid #ccc;
+}
+</style>
+</head>
+<body>
+
+<h1>SISTEMA DE PRONTUÁRIOS MÉDICOS</h1>
+
+<button onclick="novo('PS')">Novo Prontuário PS</button>
+<button onclick="novo('Consulta')">Nova Consulta</button>
+<button onclick="listar()">Ver Prontuários</button>
+
+<div id="formulario"></div>
+<div id="lista"></div>
+
+<script>
+
+let prontuarios = JSON.parse(localStorage.getItem("prontuarios")) || [];
+
+function salvarBanco(){
+localStorage.setItem("prontuarios", JSON.stringify(prontuarios));
+}
+
+function novo(tipo){
+document.getElementById("formulario").innerHTML = `
+<h2>Novo Atendimento (${tipo})</h2>
+
+<input id="titulo" placeholder="TÍTULO DO ATENDIMENTO">
+<input id="nome" placeholder="Nome Completo">
+<input id="idade" placeholder="Idade">
+<input id="genero" placeholder="Gênero">
+<input id="peso" placeholder="Peso">
+<input id="altura" placeholder="Altura">
+
+${tipo==="PS" ? `
+<select id="manchester">
+<option value="">Protocolo Manchester</option>
+<option>Azul</option>
+<option>Verde</option>
+<option>Amarelo</option>
+<option>Laranja</option>
+<option>Vermelho</option>
+</select>
+
+<input id="tipoSang" placeholder="Tipo Sanguíneo">
+<input id="alergias" placeholder="Alergias Conhecidas">
+<input id="usoMed" placeholder="Uso Contínuo de Medicamentos">
+<input id="comorb" placeholder="Doenças Crônicas | Comorbidades">
+` : ``}
+
+<textarea id="sintomas" placeholder="Sintomas"></textarea>
+<textarea id="hda" placeholder="HDA"></textarea>
+<textarea id="histFam" placeholder="Histórico Familiar Relevante"></textarea>
+
+<div class="secao"><strong>Exame Físico</strong></div>
+<textarea id="inspecao" placeholder="Inspeção"></textarea>
+<textarea id="palpacao" placeholder="Palpação"></textarea>
+<textarea id="percussao" placeholder="Percussão"></textarea>
+<textarea id="ausculta" placeholder="Ausculta"></textarea>
+
+<div class="secao"><strong>Exames</strong></div>
+<textarea id="exLab" placeholder="Exames Laboratoriais"></textarea>
+<textarea id="exImg" placeholder="Exames de Imagem"></textarea>
+<textarea id="outrosEx" placeholder="Outros Exames"></textarea>
+
+<textarea id="laudo" placeholder="Laudo Final"></textarea>
+<textarea id="hipotese" placeholder="Hipótese Diagnóstica"></textarea>
+
+<div class="secao"><strong>Tratamento</strong></div>
+<textarea id="tratamento" placeholder="Tratamento Medicamentoso Inicial"></textarea>
+<textarea id="procedimentos" placeholder="Procedimentos Realizados / Recomendados"></textarea>
+
+<div class="secao"><strong>Conclusão</strong></div>
+<select id="conclusao">
+<option>Alta médica</option>
+<option>Prescrição Médica</option>
+<option>Internado</option>
+<option>Óbito</option>
+</select>
+
+<textarea id="prescricao" placeholder="Prescrição (se houver)"></textarea>
+<textarea id="motivoObito" placeholder="Motivo do Óbito (se houver)"></textarea>
+
+<input id="equipe" placeholder="Equipe Médica">
+
+<button onclick="salvar('${tipo}')">Salvar</button>
+`;
+}
+
+function salvar(tipo){
+
+let prontuario = {
+id: Date.now(),
+tipo: tipo,
+titulo: titulo.value,
+nome: nome.value,
+idade: idade.value,
+genero: genero.value,
+peso: peso.value,
+altura: altura.value,
+manchester: manchester?.value || "",
+tipoSang: tipoSang?.value || "",
+alergias: alergias?.value || "",
+usoMed: usoMed?.value || "",
+comorb: comorb?.value || "",
+sintomas: sintomas.value,
+hda: hda.value,
+histFam: histFam.value,
+inspecao: inspecao.value,
+palpacao: palpacao.value,
+percussao: percussao.value,
+ausculta: ausculta.value,
+exLab: exLab.value,
+exImg: exImg.value,
+outrosEx: outrosEx.value,
+laudo: laudo.value,
+hipotese: hipotese.value,
+tratamento: tratamento.value,
+procedimentos: procedimentos.value,
+conclusao: conclusao.value,
+prescricao: prescricao.value,
+motivoObito: motivoObito.value,
+equipe: equipe.value,
+data: new Date().toLocaleDateString(),
+hora: new Date().toLocaleTimeString()
+};
+
+prontuarios.push(prontuario);
+salvarBanco();
+alert("Prontuário salvo!");
+formulario.innerHTML="";
+}
+
+function listar(){
+
+lista.innerHTML="<h2>Prontuários Salvos</h2>";
+
+prontuarios.forEach(p=>{
+lista.innerHTML+=`
+<div class="card">
+<strong>${p.nome}</strong> - ${p.tipo}<br>
+${p.data} ${p.hora}<br><br>
+
+<button onclick="ver(${p.id})">Ver Prontuário</button>
+<button onclick="editar(${p.id})">Editar</button>
+<button onclick="excluir(${p.id})">Excluir</button>
+</div>
+`;
+});
+}
+
+function ver(id){
+let p = prontuarios.find(x=>x.id===id);
+
+alert(`
+TÍTULO: ${p.titulo}
+
+Nome: ${p.nome}
+Idade: ${p.idade}
+Gênero: ${p.genero}
+
+Sintomas: ${p.sintomas}
+HDA: ${p.hda}
+
+Hipótese: ${p.hipotese}
+
+Conclusão: ${p.conclusao}
+`);
+}
+
+function excluir(id){
+prontuarios = prontuarios.filter(p=>p.id!==id);
+salvarBanco();
+listar();
+}
+
+function editar(id){
+let p = prontuarios.find(x=>x.id===id);
+excluir(id);
+novo(p.tipo);
+setTimeout(()=>{
+titulo.value=p.titulo;
+nome.value=p.nome;
+idade.value=p.idade;
+},200);
+}
+
+</script>
+</body>
+</html>
